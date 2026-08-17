@@ -1,0 +1,41 @@
+/*
+  The circle is rough-notation's SVG, injected as a sibling of the word. React
+  never sees it, so its colour cannot be a prop. The path is stroked with
+  currentColor, which leaves exactly one lever: colour the class we hand the
+  library.
+
+  This is also the hero's one loud thing. Everything else on it is neutral, so
+  the circle gets to be the only saturated mark on the page.
+*/
+
+:root {
+  --mark: var(--color-orange-600);
+}
+
+.dark {
+  --mark: var(--color-amber-400);
+}
+
+/* #region hero-circle */
+.hero-circle {
+  color: var(--mark);
+}
+/* #endregion hero-circle */
+
+/*
+  The stand-in for the product shot. Background and border, nothing else: the
+  moment there is content in here it becomes the thing the room looks at, and
+  this demo is about the order things arrive in.
+
+  Two gradients rather than one. The radial is the light a real screenshot has
+  coming off the top of it, and without it the box reads as a hole rather than
+  a surface.
+*/
+.hero-shot {
+  background-color: color-mix(in srgb, var(--foreground) 5%, var(--card));
+  background-image: radial-gradient(
+    128% 108% at 50% 0%,
+    color-mix(in srgb, var(--foreground) 7%, transparent),
+    transparent 74%
+  );
+}

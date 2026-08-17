@@ -1,0 +1,21 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "tasteful-ui-reactions",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-04-07",
+  "observability": { "enabled": true },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "REACTION_ROOM",
+        "class_name": "ReactionRoom"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["ReactionRoom"]
+    }
+  ]
+}

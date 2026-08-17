@@ -1,0 +1,1238 @@
+/*
+  Faces.
+
+  Display comes from Fontshare, not Google. That is a tell in reverse: Google
+  Fonts is where a generated deck shops, so an unfamiliar display face buys
+  thirty seconds before the room starts pattern matching this deck against
+  every other deck.
+
+  Self-hosted from public/fonts, not @import'd, for two reasons. The venue is
+  the obvious one: a deck whose identity depends on conference wifi resolving
+  three CDNs will eventually present itself in Helvetica. The other is that
+  Fontshare's CSS endpoint takes its family list as `f[]=`, and the literal
+  brackets do not survive Vite's CSS pipeline, so the @import silently
+  registered no faces at all. Self-hosting removes both problems at once.
+
+  `font-display: block` rather than `swap`. On a projector a swap is a visible
+  reflow in front of the room. These files are local, so the block window is
+  microseconds and nothing ever swaps under anyone.
+*/
+
+@font-face {
+  font-family: 'Cabinet Grotesk';
+  src: url('/fonts/cabinet-grotesk-500.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Cabinet Grotesk';
+  src: url('/fonts/cabinet-grotesk-800.woff2') format('woff2');
+  font-weight: 800;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/inter-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/inter-500.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: block;
+}
+
+/* Ligatures are switched off where this is used. Arrow ligatures at
+   projection distance read as noise, and a ligature reflowing mid magic-move
+   is a visible glitch. */
+@font-face {
+  font-family: 'Commit Mono';
+  src: url('/fonts/commit-mono-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+/*
+  Deck motion.
+
+  This talk argues for interface motion under 300ms with ease-out, so the deck
+  has to obey the rules it is teaching. Slidev's defaults do not:
+
+    --slidev-transition-duration ships at 0.5s
+    .slidev-vclick-target ships `transition: all 0.1s ease`
+
+  `ease` is symmetric, closer to ease-in-out than ease-out. `all` animates
+  layout properties, which is one of the don'ts in the motion section.
+  Both are corrected below.
+*/
+
+:root {
+  /* Slide transitions. Slidev default was 0.5s. */
+  --slidev-transition-duration: 240ms;
+
+  /* Same curve the demo's "tasteful" preset uses, so the deck and the app
+     agree with each other on stage. */
+  --deck-ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --deck-duration: 180ms;
+}
+
+/* Slidev hardcodes `ease` on the built-in transitions. Restate as ease-out. */
+.slide-left-enter-active,
+.slide-left-leave-active,
+.slide-right-enter-active,
+.slide-right-leave-active,
+.slide-up-enter-active,
+.slide-up-leave-active,
+.slide-down-enter-active,
+.slide-down-leave-active,
+.fade-enter-active,
+.fade-leave-active {
+  transition-timing-function: var(--deck-ease-out);
+}
+
+/* Click reveals. Enumerated properties instead of `all`: opacity, translate,
+   scale and filter are all compositor-friendly. */
+.slidev-vclick-target {
+  transition:
+    opacity var(--deck-duration) var(--deck-ease-out),
+    translate var(--deck-duration) var(--deck-ease-out),
+    scale var(--deck-duration) var(--deck-ease-out),
+    filter var(--deck-duration) var(--deck-ease-out);
+}
+
+/* Two-class selectors, to beat the nested rules in Slidev's vclick.css. */
+.slidev-vclick-target.slidev-vclick-anim-none {
+  transition: none;
+}
+
+.slidev-vclick-target.slidev-vclick-anim-fade-in {
+  transition: opacity var(--deck-duration) var(--deck-ease-out);
+}
+
+/* Section openers morph their title across the transition. One shared name is
+   the point: "Motion" grows out of where "Taste" was standing. */
+.slidev-layout.section h1 {
+  view-transition-name: section-title;
+}
+
+/*
+  The motion section tells people not to ignore prefers-reduced-motion, so the
+  deck honours it. Reveals still resolve, they just stop travelling.
+*/
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --slidev-transition-duration: 1ms;
+    --deck-duration: 1ms;
+  }
+
+  .slidev-vclick-hidden.slidev-vclick-anim-up,
+  .slidev-vclick-hidden.slidev-vclick-anim-down,
+  .slidev-vclick-hidden.slidev-vclick-anim-left,
+  .slidev-vclick-hidden.slidev-vclick-anim-right {
+    translate: none;
+  }
+
+  .slidev-vclick-hidden.slidev-vclick-anim-scale {
+    scale: 1;
+  }
+}
+
+/*
+  ===========================================================================
+  TOKENS
+  ===========================================================================
+
+  A neutral grey ramp plus exactly one value that leaves it. Not a background
+  plus an accent, which is the structure that makes generated decks read the
+  same. A ramp has a direction. That is the section's argument, so the palette
+  has to be rankable or the deck contradicts slide 3.
+
+  Rank is the only mechanism for emphasis here. Nothing in this deck gets
+  louder by acquiring a new colour, it gets louder by moving up the ramp.
+
+  This was an olive ramp at --ink #242A1E, warm shifted on the argument that a
+  cool background reads as the projector's own cast rather than a decision.
+  That reasoning was sound and is no longer operative: the call is now the
+  default dark background, so the hue is gone and the ramp is pure luminance.
+  Recording it because the tradeoff is real. A neutral ink cannot look
+  deliberate the way a tinted one can, so on this palette every bit of the
+  identity is carried by the type, the spacing and the exdent instead.
+
+  --dim is 2.11:1 against --ink, deliberately under AA. It is used for exactly
+  two things, the dismissed word on slide 3 and the quotation marks on slide
+  2, and both are set at --t-3 or larger. The point is that they stay legible
+  and still feel subordinate.
+
+  --name is pure white for a reason that is not laziness. It is the only value
+  in the deck that is not a colour, it is the device's maximum output. Every
+  other token is at the mercy of the colour wheel, the bulb age and the room.
+  The signature is the one thing that survives a bad projector.
+
+  The break is weaker than it was. --name over --text is 1.48:1, a 1.52x
+  luminance step, against 1.66x on the olive, because #D4D4D4 sits nearer
+  white than the old #C9CEBD did. Size and the exdent carry the rest.
+*/
+
+:root {
+  --ink: #121212; /*  bg                       */
+  --raise: #1c1c1c; /* 1.10:1   code surfaces    */
+  --dim: #4a4a4a; /*   2.11:1   dismissed, marks */
+  --quiet: #8a8a8a; /* 5.43:1   attribution      */
+  --text: #d4d4d4; /* 12.64:1   primary          */
+  --name: #ffffff; /* 18.73:1   named words only */
+
+  /*
+    Type. Base 18px, ratio root 2, on the 980x552 canvas. Root 2 means every
+    second step is an exact doubling, so --t-6 is --t-4 x2 and --t-2 x4. The
+    relationships are structural rather than eyeballed.
+  */
+  --t-1: 18px;
+  --t-2: 25px;
+  --t-3: 36px;
+  --t-4: 51px;
+  --t-5: 72px;
+  --t-6: 102px;
+
+  --face-display: 'Cabinet Grotesk', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --face-body: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --face-mono: 'Commit Mono', 'IBM Plex Mono', ui-monospace, monospace;
+
+  /* Grid. One margin, one exdent, no other horizontal positions exist. */
+  --margin-x: 88px;
+  --exdent: 40px;
+  --quote-hang: 48px;
+
+  /* Geometry for layouts/question.vue. Slides 1 and 4 read these and nothing
+     else does, which is what makes the two headings provably identical. */
+  --q-top: 80px;
+  --q-left: var(--margin-x);
+  --q-slot-top: 232px;
+}
+
+/*
+  ===========================================================================
+  SECTION 1: WHAT IS TASTE
+  ===========================================================================
+
+  Scoped to `.taste` rather than applied deck wide. Sections 2 to 6 still
+  render on the provisional default theme, and dropping a dark background
+  under their light themed code blocks would break them. Rolling this out is
+  the next job, not this one.
+*/
+
+.slidev-layout.taste {
+  background: var(--ink);
+  color: var(--text);
+  font-family: var(--face-body);
+  font-weight: 400;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+.taste .taste-body {
+  padding: 64px var(--margin-x) 0;
+}
+
+/* --------------------------------------------------------------------------
+   Roles. Every text element on these slides is one of these four.
+   -------------------------------------------------------------------------- */
+
+/*
+  --t-3, not --t-4. Measured: at 51px the longer beats wrap inside the 804px
+  column, and a statement that should land as one line arriving as two reads
+  as an accident. Every lead on these slides is now a single line, which is
+  the whole point of writing them as beats.
+
+  The step down also buys the signature more room. "worse" against a 36px
+  lead is a 2.8x jump rather than 2x.
+*/
+.taste .lead {
+  margin: 0;
+  font-size: var(--t-3);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+.taste .body {
+  margin: 0;
+  font-size: var(--t-2);
+  line-height: 1.45;
+  color: var(--text);
+}
+
+/*
+  Attribution stays sentence case at the ramp's quiet step. No uppercase, no
+  letterspaced small caps. That is the reflexive attribution move and it reads
+  as an eyebrow, which this section does not have.
+*/
+.taste .attrib {
+  display: block;
+  margin-top: 18px;
+  font-size: var(--t-1);
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  font-style: normal;
+  color: var(--quiet);
+}
+
+/*
+  THE SIGNATURE.
+
+  One word or phrase per slide at most is named: display face, --name, and
+  exdented past the margin every other line respects. Nothing else in this
+  deck is ever allowed outside the column.
+
+  The talk's thesis is notice, then name. So the deck performs it. When it
+  knows what something is, it says the word and the word leaves the grid. When
+  it does not, everything stays in line. Slides 1 and 2 have none.
+*/
+.taste .named {
+  margin: 0 0 0 calc(-1 * var(--exdent));
+  font-family: var(--face-display);
+  font-weight: 800;
+  font-size: var(--t-6);
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  color: var(--name);
+}
+
+.taste .named-mid {
+  font-size: var(--t-4);
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+}
+
+/*
+  Dismissal is a ramp move, verdict is a spatial move. Two different
+  mechanisms, which is why neither is bold or italic. "different" is demoted
+  and stays inside the column. "worse" is promoted and leaves it.
+*/
+.taste .dismissed {
+  color: var(--dim);
+}
+
+/* --------------------------------------------------------------------------
+   Slide 2. The opposition is spatial, not sequential.
+   -------------------------------------------------------------------------- */
+
+/*
+  The opening questions recede when the first quote lands. Colour is a paint,
+  not a layout property, so this is cheap, and it uses the ramp rather than
+  introducing a state colour.
+*/
+.taste .recede {
+  color: var(--quiet);
+  transition: color var(--deck-duration) var(--deck-ease-out);
+}
+
+.taste .recede .lead {
+  color: inherit;
+}
+
+.taste .pivot {
+  margin-top: 24px;
+  margin-left: 48px;
+}
+
+/*
+  Slidev's layouts-base.css line 57 styles every blockquote as a card:
+  a --slidev-code-background fill, a left border, a radius, and text-sm. On a
+  dark deck that renders as a black box floating on the slide, which is not a
+  decision anyone made. The reset below is exhaustive on purpose, because the
+  earlier version only cleared border and let background and radius through.
+
+  Both quotes are left aligned, ragged right. The previous version set the
+  left one ragged left to plant a hard edge on a shared axis, which is a real
+  typographic idea and read as an accident at this size.
+
+  Opposition is the diagonal instead. One high and left, one low and right,
+  and their columns overlap horizontally by 56px while they are vertically
+  clear of each other, so the two blocks read as sliding past one another
+  rather than sitting in a stack. Measured: A spans x 88 to 518, B spans x 462
+  to 892. The overlap is the tension.
+
+  Height is set to what the content actually measures, 222px, rather than left
+  to grow. An auto height left a 37px empty tail below the second attribution
+  and pushed the whole slide bottom heavy against a 64px top padding.
+*/
+.taste .quotes {
+  position: relative;
+  height: 222px;
+  margin-top: 28px;
+}
+
+.taste .quote {
+  position: absolute;
+  width: 430px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-family: var(--face-body);
+  font-size: var(--t-2);
+  line-height: 1.35;
+  color: var(--text);
+  quotes: none;
+}
+
+.taste .quote p {
+  margin: 0;
+}
+
+.taste .quote-a {
+  top: 0;
+  left: 0;
+}
+
+.taste .quote-b {
+  top: 130px;
+  right: 0;
+}
+
+/*
+  The large quotation mark.
+
+  Hanging punctuation, not ornament sitting next to the text. The mark is
+  pulled fully outside the measure so the first line's left edge stays flush
+  with every other left edge on the slide. Setting it inline would push line
+  one in by the width of the glyph and leave a notch, which is the exact
+  defect the typography section later complains about.
+
+  Because the mark carries the opening quote, the strings in the markdown have
+  no quote characters in them. Two opening marks would be a typo. There is no
+  closing mark, which is standard for a pull quote and is why the attribution
+  has to do the closing work instead.
+
+  --dim at --t-5, which is 2.9x the quote text. Large enough to be the thing
+  that was asked for, quiet enough at 2.11:1 that it never competes with the
+  words. --t-6 was the first try and put the glyph 26px from the slide edge,
+  which reads as falling off rather than hanging.
+
+  The hang is tuned so the mark lands in the same 40 to 48px band the named
+  words exdent into. One outside-the-margin position for the whole deck.
+*/
+.taste .quote::before {
+  content: '\201C';
+  position: absolute;
+  top: -0.3em;
+  left: calc(-1 * var(--quote-hang));
+  font-family: var(--face-display);
+  font-weight: 800;
+  font-size: var(--t-5);
+  line-height: 1;
+  color: var(--dim);
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+   Slide 3. The sentence falls off a cliff into the verdict.
+   -------------------------------------------------------------------------- */
+
+.taste .step {
+  margin-top: 32px;
+}
+
+.taste .verdict {
+  margin-top: 24px;
+}
+
+/* "It's" hands straight off to the named word, so no gap between them. */
+.taste .verdict .lead {
+  margin-bottom: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Slide 4. Filling the shared layout's slot.
+   -------------------------------------------------------------------------- */
+
+.taste .answer .named-mid {
+  margin-top: 40px;
+}
+
+.taste .answer .body + .body,
+.taste .answer .named-mid + .body {
+  margin-top: 32px;
+}
+
+/*
+  ===========================================================================
+  SHARED SLIDE FURNITURE
+  ===========================================================================
+
+  .why is the one line under a heading that says what the slide is for.
+  .warn raises the stakes. .aside is a pointer: quiet enough to talk over,
+  legible enough to photograph.
+
+  Global rather than a <style> block in a page file, because Slidev adds
+  `scoped` to every style tag it finds in markdown, and a slide component only
+  scopes its own template. A block at the foot of pages/02-motion.md therefore
+  styles the last slide in that file and none of the twenty above it, which is
+  why these three read as unstyled paragraphs everywhere they are used. All
+  three are used across four section files, so they belong here.
+*/
+
+.why {
+  margin-top: 0.75rem;
+  margin-bottom: 1.25rem;
+  opacity: 0.62;
+  font-size: 0.92em;
+}
+
+.warn {
+  margin-top: 1.25rem;
+  color: #b3261e;
+  font-weight: 500;
+}
+
+.aside {
+  margin-top: 1.25rem;
+  opacity: 0.62;
+  font-size: 0.85em;
+}
+
+/*
+  ===========================================================================
+  SECTION 3b: DETAILS NOBODY ASKS FOR
+  ===========================================================================
+
+  One dark slide in a deck that is otherwise still on the provisional light
+  substrate. That is a decision rather than a leak. This slide and the opening
+  are the deck's only two with nothing to do but be read, and they are meant to
+  rhyme: when the tokens roll out across the remaining sections, this stops
+  being an exception and becomes the floor.
+
+  Everything here is the taste section's vocabulary reused rather than a second
+  system. Same --ink, same 88px margin, same hanging mark at --t-5 in --dim.
+  The only new move is vertical centring, which is what makes it read as a
+  breath rather than as a slide with a point to make.
+
+  --t-4 rather than --t-5 for the quote. Measured: at 72px the second line
+  wraps inside the 640px column and the care and carelessness pair lands split
+  across three lines, which kills the symmetry the sentence is built on.
+*/
+
+.slidev-layout.care {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding: 0;
+  background: var(--ink);
+  color: var(--text);
+  font-family: var(--face-body);
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+}
+
+.care .care-body {
+  width: 100%;
+  padding: 0 var(--margin-x);
+}
+
+/* Same exhaustive reset as the taste quotes. Slidev's layouts-base.css styles
+   every blockquote as a card, and on a dark slide that renders as a black box
+   nobody asked for. */
+.care blockquote.care-quote {
+  position: relative;
+  max-width: 640px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  quotes: none;
+}
+
+.care .care-quote p {
+  margin: 0;
+  font-size: var(--t-4);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  color: var(--text);
+}
+
+/*
+  care and carelessness are the sentence. Lifting both to --name is a ramp
+  move, the same mechanism slide 3 uses for "worse", so the emphasis costs no
+  new colour, no italic and no second weight.
+
+  Both or neither. Lighting one half of a matched pair would break the
+  symmetry the quote is built on, which is the only reason it is worth putting
+  on a slide at all.
+*/
+.care .lit {
+  color: var(--name);
+}
+
+.care .care-quote::before {
+  content: '\201C';
+  position: absolute;
+  top: -0.3em;
+  left: calc(-1 * var(--quote-hang));
+  font-family: var(--face-display);
+  font-weight: 800;
+  font-size: var(--t-5);
+  line-height: 1;
+  color: var(--dim);
+  pointer-events: none;
+}
+
+.care .attrib {
+  display: block;
+  margin-top: 28px;
+  font-size: var(--t-1);
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  font-style: normal;
+  color: var(--quiet);
+}
+
+/*
+  ===========================================================================
+  SECTION 5: GIVING YOUR AGENT TASTE
+  ===========================================================================
+
+  Global, scoped to `.skills`, for the reason recorded above the shared
+  furniture: Slidev adds `scoped` to every style tag it finds in markdown and
+  only scopes the last slide's own template, so a block at the foot of
+  pages/05-skills.md would style slide six and none of the five above it. The
+  `.taste` and `.care` sections are here for the same reason.
+
+  This section is quotation, not demonstration. Sections 2 and 4 carry a live
+  demo under every slide and lean on .why to caption it. There is nothing to
+  demo here, so the roles are different: something borrowed, something stated,
+  and an attribution under every borrowed thing.
+
+  No colour is set. These six slides stay on the provisional light substrate
+  with the rest of sections 2 to 6, so rank is carried by size, weight and
+  face only. Nothing here has to be revisited when the tokens roll out.
+*/
+
+/* --------------------------------------------------------------------------
+   Roles. Every text element in the section is one of these five.
+   -------------------------------------------------------------------------- */
+
+/*
+  A stated line, in the deck's body voice. Full weight, not .why's 0.62: on
+  these slides the line is the argument, not the caption under one.
+
+  `div.line`, not `.line`. Shiki wraps every row of a code block in a
+  `span.line`, and five of these six slides carry a code block, so a bare
+  `.line` here re-leads all of them. The element selector costs nothing and
+  makes the collision impossible.
+*/
+.skills div.line {
+  margin-top: 1.25rem;
+  line-height: 1.35;
+}
+
+/* The one place per slide allowed to get louder. Rank, not colour. */
+.skills div.line.accent {
+  font-size: 1.25em;
+  font-weight: 500;
+}
+
+/*
+  Borrowed words. Divs rather than blockquotes, because Slidev's
+  layouts-base.css styles every blockquote as a card, a code-background fill
+  with a left border and a radius. Same reason the taste section resets it.
+
+  The quote marks are literal characters in the copy. The attribution lives
+  inside the block so a click can never separate a quote from its source,
+  which means a generated ::after would close the quote underneath the name
+  instead of after the words.
+*/
+.skills .quote {
+  margin-top: 1.5rem;
+  font-size: 1.15em;
+  line-height: 1.4;
+}
+
+/*
+  A quote given weight, for the two slides where the borrowed sentence is the
+  point rather than support for it.
+
+  1.35em is measured, not picked. The longest pull is 65 characters and its
+  line breaks are explicit, so the size has to keep that line inside the 868px
+  column or the break I wrote picks up a second break I did not. At 1.5em it
+  came within 30px of the edge on Cabinet Grotesk's metrics.
+
+  No hanging quote mark. That device belongs to the taste section's 88px
+  column, and against this layout's 56px padding it would sit 8px off the edge
+  and read as falling rather than hanging.
+*/
+.skills .pull {
+  margin-top: 1.5rem;
+  font-family: var(--face-display);
+  font-weight: 500;
+  font-size: 1.35em;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+/*
+  Attribution sits inside the quoted block, so it cannot get separated from
+  the words by a click. Sentence case at a quiet step, no uppercase and no
+  letterspaced small caps, matching the taste section.
+*/
+.skills .attrib {
+  display: block;
+  margin-top: 0.6rem;
+  font-size: 0.6em;
+  font-family: var(--face-body);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  opacity: 0.62;
+}
+
+/*
+  On-slide credit for a borrowed artifact, as opposed to borrowed words. Sits
+  directly under the block it belongs to and arrives on the same click, so
+  nothing is ever on screen unattributed.
+*/
+.skills .credit {
+  margin-top: 0.5rem;
+  font-size: 0.75em;
+  opacity: 0.62;
+}
+
+/* --------------------------------------------------------------------------
+   Slide 1. The swap slot.
+   -------------------------------------------------------------------------- */
+
+/*
+  Two fences of six identical lines, one token apart, swapped on click 3. The
+  slot is fixed at their measured height so the block does not move on the
+  swap and the line below it does not move when the block first appears.
+
+  A jump here would undercut the slide. The argument is that one token changed
+  and nothing else did, so nothing else may change.
+*/
+.skills .swap {
+  height: 140px;
+  margin-top: 1.5rem;
+}
+
+/* --------------------------------------------------------------------------
+   Slide 4. Verbs are not package names.
+   -------------------------------------------------------------------------- */
+
+.skills .repo {
+  font-size: 0.9em;
+  opacity: 0.62;
+}
+
+/*
+  Set as language, not as a manifest. Display face, because these six are
+  instructions you give a design rather than things you install. The contrast
+  with the mono block on the next click is the argument.
+
+  A step below .pull, deliberately. Slide 4 carries both, and click 3 is the
+  slide's payoff, so the verbs cannot be the loudest thing on it.
+*/
+.skills .verbs {
+  margin-top: 0.75rem;
+  font-family: var(--face-display);
+  font-weight: 500;
+  font-size: 1.2em;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+/* --------------------------------------------------------------------------
+   Slide 6. The callback.
+   -------------------------------------------------------------------------- */
+
+/*
+  The type treatment of .taste .named-mid, restated rather than composed with
+  it, because .taste also carries a dark background and this section's code
+  blocks are on the light substrate.
+
+  Face, weight, size, leading and tracking are the same values. Two things are
+  deliberately not carried across:
+
+  - --name is #ffffff, which is legible on --ink and invisible here. The
+    colour is a function of the taste section's background, not of the type.
+  - The 40px exdent is a function of that section's 88px column. This layout
+    pads 56px, so the same negative margin would land the line 16px off the
+    edge, a different relationship to the slide. It would read as a slip
+    rather than as the signature.
+
+  When the tokens roll out across the deck, both come back and this collapses
+  into the taste rule.
+*/
+.skills .named-mid {
+  margin: 1.5rem 0 0;
+  font-family: var(--face-display);
+  font-weight: 800;
+  font-size: var(--t-4);
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+}
+
+/* The gloss under the signature hands straight off it, so no extra gap. */
+.skills .named-mid + div.line {
+  margin-top: 0.75rem;
+}
+
+/*
+  ===========================================================================
+  SECTION 3: TYPOGRAPHY
+  ===========================================================================
+
+  Scoped to `.type`, same containment argument as `.taste`. This section runs
+  on the provisional light substrate, so nothing here sets a background or a
+  text colour. Subordinate text is `opacity`, not a token, because the tokens
+  above are calibrated against --ink and would be wrong on white.
+
+  No component renders any of this. Every illustration on these slides is
+  plain markup plus the rules below, which is the constraint that lets the
+  section be all type and no widgets. The one animation, the jitter loop, is
+  a keyframe on a stack of spans and starts itself.
+*/
+
+.slidev-layout.type {
+  font-family: var(--face-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The wrapping slide's caption claims the live heading is balanced. It has to
+   be true, so it is true for every heading in the section. */
+.slidev-layout.type h1 {
+  font-family: var(--face-display);
+  font-weight: 800;
+  font-size: var(--t-3);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  margin-bottom: 28px;
+}
+
+.type .caption,
+.type .rule {
+  font-size: var(--t-1);
+  line-height: 1.4;
+  opacity: 0.55;
+}
+
+.type .verdict {
+  font-family: var(--face-display);
+  font-weight: 500;
+  font-size: var(--t-2);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+/* --------------------------------------------------------------------------
+   Slide 1. The jitter.
+
+   Six values on one 1.8s loop, 300ms apiece, `steps(1, end)` so nothing
+   crossfades. Each span is centred on its own axis, so the width difference
+   between a 1 and an 8 moves both edges at once. That is the jitter: it is
+   not an animation of position, it is the absence of one metric.
+
+   All six values are seven characters long, and that is load bearing rather
+   than tidy. Tabular figures equalise the advance of a digit, not the count
+   of them, so a set that crossed a million would still change width on the
+   is-tabular row and the click would visibly fail to fix anything. Measured
+   in Inter 500 at --t-5: 65.10px of spread proportional, 0.00px tabular.
+   Changing a value here means re-checking both numbers.
+
+   Both counters stay in the DOM from the first frame. Slidev's v-click hides
+   with opacity rather than v-if, so the tabular one is already mid-cycle when
+   it appears and the two read as the same clock.
+   -------------------------------------------------------------------------- */
+
+.type .jitter {
+  display: flex;
+  gap: 72px;
+  margin: 56px 0 40px;
+}
+
+.type .counter {
+  position: relative;
+  width: 340px;
+  height: 1.1em;
+  font-size: var(--t-5);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: proportional-nums;
+}
+
+.type .counter.is-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.type .counter span {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% 0;
+  white-space: nowrap;
+  opacity: 0;
+  animation: type-cycle 1.8s steps(1, end) infinite;
+  animation-delay: calc(var(--i) * 0.3s);
+}
+
+@keyframes type-cycle {
+  0%,
+  16.66% {
+    opacity: 1;
+  }
+  16.67%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* A loop with no start and no stop is the one motion in this deck that is not
+   a response to an action, so it is also the one that has to disappear under
+   a reduced-motion preference rather than shorten. */
+@media (prefers-reduced-motion: reduce) {
+  .type .counter span {
+    animation: none;
+  }
+  .type .counter span[style*='--i: 3'] {
+    opacity: 1;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Slide 2. Measure and leading.
+
+   No transition on max-width or line-height. Both are layout properties, the
+   deck argues against animating them, and a snap is the better comparison
+   anyway: the room is asked to see two states, not a tween between them.
+   -------------------------------------------------------------------------- */
+
+.type .reading {
+  margin: 40px 0 32px;
+  max-width: 120ch;
+  font-size: var(--t-2);
+  line-height: 1.35;
+}
+
+.type .reading.is-narrow {
+  max-width: 66ch;
+}
+
+.type .reading.is-loose {
+  max-width: 120ch;
+  line-height: 1.7;
+}
+
+.type .rule code {
+  font-family: var(--face-mono);
+  font-variant-ligatures: none;
+  opacity: 1;
+}
+
+/* --------------------------------------------------------------------------
+   Slide 3. The scale.
+
+   Both size sets live on the row as custom properties, so the swap is one
+   class on the parent and the eight labels never re-render into different
+   elements. Same content, different arithmetic, which is the argument.
+   -------------------------------------------------------------------------- */
+
+.type .scale {
+  margin: 24px 0 20px;
+}
+
+.type .scale .row {
+  display: flex;
+  align-items: baseline;
+  gap: 20px;
+  font-size: var(--a);
+  line-height: 1.15;
+}
+
+.type .scale.on-scale .row {
+  font-size: var(--s);
+}
+
+.type .scale .spec {
+  font-family: var(--face-display);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  width: 5.5em;
+}
+
+.type .scale .tag {
+  font-family: var(--face-mono);
+  font-variant-ligatures: none;
+  font-size: var(--t-1);
+  opacity: 0;
+  transition: opacity var(--deck-duration) var(--deck-ease-out);
+}
+
+.type .scale.on-scale .tag {
+  opacity: 0.5;
+}
+
+/* --------------------------------------------------------------------------
+   Slide 4. Wrapping.
+
+   The widths are fixed rather than fluid. text-wrap: balance only has
+   something to fix if the unbalanced version breaks badly, and a break is a
+   function of a specific measure. Retune the ch value, not the copy, if the
+   projector disagrees.
+   -------------------------------------------------------------------------- */
+
+.type .wrap-h {
+  max-width: 660px;
+  margin: 32px 0 0;
+  font-family: var(--face-display);
+  font-weight: 500;
+  font-size: var(--t-3);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  /* !important on both, because Slidev's theme preflight sets text-wrap on
+     headings already. Without it the unbalanced state is never actually
+     unbalanced, and the slide demonstrates nothing. */
+  text-wrap: wrap !important;
+}
+
+.type .wrap-h.is-balanced {
+  text-wrap: balance !important;
+}
+
+.type .wrap-p {
+  max-width: 52ch;
+  margin: 36px 0 28px;
+  font-size: var(--t-2);
+  line-height: 1.45;
+}
+
+.type .wrap-p.is-pretty {
+  text-wrap: pretty;
+}
+
+/* --------------------------------------------------------------------------
+   Slide 5. Pairing.
+
+   The three specimens are the deck's own faces, labelled, so the example is
+   checkable against the thing it is projected on. The fighting pair is Inter
+   against the system sans, which is the exact failure being described: two
+   neutral grotesques from the same decade, close enough to read as a mistake.
+   -------------------------------------------------------------------------- */
+
+.type .pairs {
+  display: flex;
+  gap: 32px;
+  margin: 28px 0 32px;
+}
+
+/* 300px, measured: the specimen line is "Simba Supermarket, 42,800 RWF" and it
+   has to hold on one line in all three pairs, or the comparison becomes a
+   comparison of line counts instead of faces. */
+.type .pair {
+  width: 300px;
+}
+
+.type .p-h {
+  font-size: var(--t-2);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.type .p-b {
+  margin-top: 8px;
+  font-size: 16px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+.type .p-l {
+  margin-top: 14px;
+  font-family: var(--face-mono);
+  font-variant-ligatures: none;
+  font-size: 13px;
+  line-height: 1.4;
+  opacity: 0.5;
+}
+
+.type .fighting-h {
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+}
+.type .fighting-b {
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-weight: 400;
+}
+
+.type .contrast-h {
+  font-family: var(--face-display);
+  font-weight: 800;
+}
+.type .contrast-b {
+  font-family: var(--face-body);
+  font-weight: 400;
+}
+
+.type .family-h {
+  font-family: var(--face-display);
+  font-weight: 800;
+}
+.type .family-b {
+  font-family: var(--face-display);
+  font-weight: 500;
+}
+
+/* --------------------------------------------------------------------------
+   Slide 6. The small ones.
+
+   Markdown promotes the first row of a table to a header. These eight are
+   peers, so the th is reset to match the td rather than the copy being
+   rewritten to give the table a heading it does not want.
+   -------------------------------------------------------------------------- */
+
+.type-small table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--t-1);
+  line-height: 1.35;
+}
+
+.type-small th,
+.type-small td {
+  padding: 5px 0;
+  text-align: left;
+  font-weight: 400;
+  border: 0;
+  vertical-align: baseline;
+}
+
+.type-small th:last-child,
+.type-small td:last-child {
+  width: 42%;
+  font-family: var(--face-mono);
+  font-variant-ligatures: none;
+  opacity: 0.62;
+}
+
+.type-small code {
+  font-family: var(--face-mono);
+  font-variant-ligatures: none;
+  background: none;
+  padding: 0;
+}
+
+.type .trunc {
+  margin: 22px 0 18px;
+}
+
+.type .trunc-row {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  font-family: var(--face-mono);
+  font-variant-ligatures: none;
+  font-size: var(--t-1);
+  line-height: 1.6;
+}
+
+.type .trunc-tag {
+  width: 4.5em;
+  font-family: var(--face-body);
+  opacity: 0.5;
+}
+
+/* --------------------------------------------------------------------------
+   Slide 7. The demo cue.
+
+   The screenshot is decoration and carries no information the words do not,
+   so it is alt="" and sits behind at 0.2. If the file is missing the slide
+   still reads, which is the same failure mode as the demo itself dying.
+   -------------------------------------------------------------------------- */
+
+.slidev-layout.type-cue {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.type-cue .cue-shot {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.2;
+  pointer-events: none;
+}
+
+.type-cue .cue {
+  position: relative;
+}
+
+.type-cue .cue-label {
+  font-family: var(--face-display);
+  font-weight: 800;
+  font-size: var(--t-5);
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.type-cue .cue-url {
+  margin-top: 16px;
+  font-family: var(--face-mono);
+  font-variant-ligatures: none;
+  font-size: var(--t-3);
+  opacity: 0.55;
+}
+
+/* --------------------------------------------------------------------------
+   Code panels. Quoted artifacts, not source.
+   -------------------------------------------------------------------------- */
+
+/*
+  Shrink-wrap the panel to its longest line. Every block in this section is a
+  borrowed artifact laid out in columns, a tips table, a list of skill names, a
+  reference directory. None of them fill a line, and Slidev's pre is a block
+  that takes the whole column, so the default leaves a grey field two thirds as
+  wide as the content sitting to the right of the last character.
+
+  max-width keeps the overflow: auto fallback intact if a block ever outgrows
+  the column.
+
+  The two fences on slide 1 are the same 50 characters at their longest line,
+  which is not a coincidence. Both cubic-bezier arguments are twelve
+  characters, so the panel does not change width on the click 3 swap.
+*/
+.skills .slidev-code {
+  width: fit-content;
+  max-width: 100%;
+}
+
+/*
+  No chip on inline code. Slidev paints a code-background pill with 6px of
+  side padding, and the trailing padding pushes the following full stop away
+  from the word, so "rejected candidates." reads with a stray character after
+  it from the back of the room.
+
+  Dropping the fill rather than nudging the punctuation, because the section
+  already uses mono panels for borrowed artifacts and an inline pill is a
+  third texture doing a job two already do. The mono face still carries it.
+
+  Three classes deep to beat code.css, whose own rule is two plus the inlined
+  --uno utilities.
+*/
+.slidev-layout.skills :not(pre) > code {
+  padding: 0;
+  background: none;
+  font-size: 0.95em;
+}

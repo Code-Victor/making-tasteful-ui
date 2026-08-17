@@ -1,0 +1,35 @@
+/*
+  Two levels of container in this pattern, and only the after variant has
+  either. The strip decides how many cards fit across, in patterns/container.tsx.
+  The card decides what fits inside one, here.
+
+  `inline-size` and not `size`: a card that is a container in both axes has to
+  be given a height, because it can no longer read its own children to find
+  one. Inline only is the answer 95% of the time.
+*/
+.metrics-adaptive .metric-card {
+  container: metric / inline-size;
+}
+
+/*
+  Same rule, twice, asking two different things. This is the whole idea, so the
+  two blocks are kept identical apart from the question.
+*/
+
+/* #region container-css-before */
+/* Asks the window. The window did not change. */
+@media (min-width: 64rem) {
+  .metrics-fixed .metric-figure { flex-direction: row; align-items: center; }
+  .metrics-fixed .metric-icon { display: grid; }
+  .metrics-fixed .metric-delta { margin-left: auto; }
+}
+/* #endregion container-css-before */
+
+/* #region container-css-after */
+/* Asks the card. The card is what changed. */
+@container metric (min-width: 16rem) {
+  .metrics-adaptive .metric-figure { flex-direction: row; align-items: center; }
+  .metrics-adaptive .metric-icon { display: grid; }
+  .metrics-adaptive .metric-delta { margin-left: auto; }
+}
+/* #endregion container-css-after */

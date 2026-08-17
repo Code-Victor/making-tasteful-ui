@@ -1,0 +1,120 @@
+/*
+  The six don'ts, as CSS that actually runs on /motion/dont.
+
+  Every rule here is live: flipping a switch on that route swaps the .wrong
+  class onto the specimen, so the slide and the demo cannot drift apart.
+
+  Principles from Emil Kowalski's animations.dev course. The examples,
+  the copy and the specimens are mine.
+*/
+
+.spec {
+  display: grid;
+  place-items: center;
+  width: 5.5rem;
+  height: 2.25rem;
+  border-radius: 0.5rem;
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+  font-size: 0.75rem;
+}
+
+/* 1. Don't animate from scale(0) */
+/* #region dont-scale0-before */
+.spec-scale0.wrong {
+  animation: spec-in-0 220ms cubic-bezier(0, 0, 0.2, 1);
+}
+@keyframes spec-in-0 {
+  from { scale: 0; opacity: 0; }
+}
+/* #endregion dont-scale0-before */
+/* #region dont-scale0-after */
+.spec-scale0 {
+  animation: spec-in-9 220ms cubic-bezier(0, 0, 0.2, 1);
+}
+@keyframes spec-in-9 {
+  from { scale: 0.9; opacity: 0; }
+}
+/* #endregion dont-scale0-after */
+
+/* 2. Keep animations under 300ms */
+/* #region dont-duration-before */
+.spec-duration.wrong {
+  animation-duration: 400ms;
+}
+/* #endregion dont-duration-before */
+/* #region dont-duration-after */
+.spec-duration {
+  animation: spec-in-9 180ms cubic-bezier(0, 0, 0.2, 1);
+}
+/* #endregion dont-duration-after */
+
+/* 3. ease-out for enter and exit */
+/* #region dont-ease-enter-before */
+.spec-ease-enter.wrong {
+  animation-timing-function: cubic-bezier(0.4, 0, 1, 1); /* ease-in */
+}
+/* #endregion dont-ease-enter-before */
+/* #region dont-ease-enter-after */
+.spec-ease-enter {
+  animation: spec-rise 220ms cubic-bezier(0, 0, 0.2, 1); /* ease-out */
+}
+@keyframes spec-rise {
+  from { translate: 0 12px; opacity: 0; }
+}
+/* #endregion dont-ease-enter-after */
+
+/* 4. ease-in-out for elements already on screen */
+/* #region dont-ease-move-before */
+.spec-ease-move.wrong {
+  transition-timing-function: cubic-bezier(0, 0, 0.2, 1); /* ease-out */
+}
+/* #endregion dont-ease-move-before */
+/* #region dont-ease-move-after */
+.spec-ease-move {
+  transition: translate 260ms cubic-bezier(0.4, 0, 0.2, 1); /* ease-in-out */
+}
+.spec-ease-move[data-shifted] {
+  translate: 6rem 0;
+}
+/* #endregion dont-ease-move-after */
+
+/* 5. 44px minimum hit target */
+/* #region dont-hit-target-before */
+.spec-hit-target.wrong::before {
+  content: none;
+}
+/* #endregion dont-hit-target-before */
+/* #region dont-hit-target-after */
+/* The button stays 28px. The reachable area does not. */
+.spec-hit-target {
+  position: relative;
+}
+.spec-hit-target::before {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  min-width: 44px;
+  min-height: 44px;
+  translate: -50% -50%;
+}
+/* #endregion dont-hit-target-after */
+
+/* 6. Use blur when nothing else works */
+/* #region dont-blur-before */
+.spec-blur.wrong {
+  animation: spec-crossfade 260ms cubic-bezier(0, 0, 0.2, 1);
+}
+@keyframes spec-crossfade {
+  from { opacity: 0; }
+}
+/* #endregion dont-blur-before */
+/* #region dont-blur-after */
+/* Two things swapping in the same box read as a smear rather than a cut. */
+.spec-blur {
+  animation: spec-crossfade-blur 260ms cubic-bezier(0, 0, 0.2, 1);
+}
+@keyframes spec-crossfade-blur {
+  from { opacity: 0; filter: blur(2px); }
+}
+/* #endregion dont-blur-after */

@@ -1,0 +1,14 @@
+node_modules
+.DS_Store
+dist
+.env
+*.local
+.vite-inspect
+.remote-assets
+components.d.ts
+
+# wrangler files
+.wrangler
+.dev.vars*
+!.dev.vars.example
+!.env.example

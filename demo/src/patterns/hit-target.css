@@ -1,0 +1,54 @@
+/*
+  44px minimum hit target.
+
+  The number is Apple's and it is about the finger, not the drawing. A 28px
+  icon button is very often the right visual answer, and shipping a 44px one
+  instead is how toolbars end up looking like they were built for a tablet.
+
+  What has to grow is the area the browser hit-tests. A pseudo element does
+  that without moving a single painted pixel, which is why the before and
+  after screenshots of this demo are identical.
+*/
+
+.hit-btn {
+  display: grid;
+  position: relative;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 0.5rem;
+  color: var(--muted-foreground);
+  transition: background-color 120ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+.hit-btn:hover {
+  background: var(--accent);
+  color: var(--foreground);
+}
+
+/* The flash on a registered press. Same rule both sides, so the only thing
+   the comparison changes is whether the press lands at all. */
+.hit-btn[data-lit] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  transition: none;
+}
+
+/* #region hit-target-before */
+/* The mistake. Drawn 28px, reachable 28px. On a mouse you never find out. */
+.hit-btn.is-tight::before {
+  content: none;
+}
+/* #endregion hit-target-before */
+
+/* #region hit-target-after */
+/* Same 28px drawing, 44px of reachable area centred on it. */
+.hit-btn::before {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  min-width: 44px;
+  min-height: 44px;
+  translate: -50% -50%;
+}
+/* #endregion hit-target-after */

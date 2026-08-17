@@ -1,0 +1,7 @@
+# Workspace root only. Each sub-project carries its own .gitignore:
+# demo/ (Next), presentation/ (Slidev) and reactions-server/ (Worker).
+
+.DS_Store
+
+# Personal tool state. .claude/settings.json is shared, .local.json is not.
+.claude/settings.local.json

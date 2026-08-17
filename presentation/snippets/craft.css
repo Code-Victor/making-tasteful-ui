@@ -1,0 +1,22 @@
+/*
+  The Base UI freebie. CSS, not JSX, which is why it lives in its own file:
+  the slide should show the rule, not the markup around it.
+
+  Principle from Emil Kowalski's animations.dev. The example is mine.
+*/
+
+/* #region tooltip-instant */
+[data-slot="tooltip-popup"] {
+  transition-property: opacity, scale;
+  transition-duration: 125ms;
+  transition-timing-function: cubic-bezier(0, 0, 0.2, 1);
+}
+[data-slot="tooltip-popup"][data-starting-style],
+[data-slot="tooltip-popup"][data-ending-style] {
+  opacity: 0;
+  scale: 0.97;
+}
+/* Base UI marks the sibling that opened with no delay. Do not re-animate it. */
+[data-slot="tooltip-popup"][data-instant] { transition-duration: 0ms; }
+/* #endregion tooltip-instant */
+

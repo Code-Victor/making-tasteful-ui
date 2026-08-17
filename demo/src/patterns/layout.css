@@ -1,0 +1,11 @@
+/*
+  The before variant of "no sudden movements" has to have no movement in it,
+  and that includes the control itself. coss's tab indicator slides by default,
+  which is correct everywhere except here.
+*/
+
+/* #region tabs-indicator-static */
+.tabs-static [data-slot="tab-indicator"] {
+  transition: none;
+}
+/* #endregion tabs-indicator-static */

@@ -1,0 +1,15 @@
+<!-- The deck's own tab, on the rule the deck's details section teaches. Same
+     geometry as demo/src/app/icon.svg, on this deck's ink instead of the app's.
+     Swap the two path d values to put your own mark here. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <style>
+    path { stroke: #121212 }
+    @media (prefers-color-scheme: dark) {
+      path { stroke: #f0f0f0 }
+    }
+  </style>
+  <g stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4.2 24.6 10.4 7.4 16.6 24.4M6.9 18.9 13.9 18.5" />
+    <path d="M21.6 24.6 21.1 8.1 28.4 7.6M21.3 16.4 27 16" />
+  </g>
+</svg>

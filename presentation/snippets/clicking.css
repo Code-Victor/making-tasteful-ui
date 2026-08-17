@@ -1,0 +1,92 @@
+/*
+  The press, in CSS.
+
+  Almost nothing on this slide needs a JavaScript animation library. A press
+  is a state the browser already tracks, and :active plus a transition covers
+  it in four lines. Reaching for Motion here would be a tell.
+
+  Motion earns its place one stage later, where the thing being asked for is
+  spring physics that CSS has no primitive for.
+*/
+
+.btn-click {
+  display: inline-flex;
+  height: 3rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.75rem;
+  padding-inline: 1.75rem;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-weight: 500;
+  font-size: 1rem;
+  user-select: none;
+}
+
+/* #region clicking-css-press */
+.btn-press {
+  transition: scale 120ms cubic-bezier(0, 0, 0.2, 1);
+}
+.btn-press:active {
+  scale: 0.97;
+}
+/* #endregion clicking-css-press */
+
+/* #region clicking-css-shadow */
+.btn-shadow {
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.2), inset 0 1px 0 rgb(255 255 255 / 0.16);
+  transition: scale 120ms cubic-bezier(0, 0, 0.2, 1),
+    box-shadow 120ms cubic-bezier(0, 0, 0.2, 1);
+}
+/* On the surface at rest, pressed into it on :active. */
+.btn-shadow:active {
+  scale: 0.97;
+  box-shadow: 0 0 0 rgb(0 0 0 / 0), inset 0 1px 3px rgb(0 0 0 / 0.28);
+}
+/* #endregion clicking-css-shadow */
+
+/*
+  A keypad key. Geometry only: the press behaviour comes from .btn-press and
+  .btn-shadow above, unchanged. That is the point of the last stage. The same
+  four lines of CSS, on a surface you press twenty times instead of once.
+*/
+.key {
+  display: grid;
+  place-items: center;
+  height: 3.5rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--foreground);
+  font-size: 1.125rem;
+  font-variant-numeric: tabular-nums;
+}
+.key:disabled {
+  visibility: hidden;
+}
+
+/*
+  Annotation, not UI. The label sits behind the demo and gets clipped by it,
+  the way a marker note sits behind a screenshot. Tune the overlap in one
+  place with --clip.
+*/
+.stage-label {
+  --clip: 0.3;
+  position: absolute;
+  top: calc((var(--clip) - 1) * 1em);
+  left: 1.5rem;
+  z-index: 0;
+  font-family: var(--font-hand), cursive;
+  font-size: 3.25rem;
+  line-height: 1;
+  text-transform: capitalize;
+  color: var(--ink);
+  user-select: none;
+  pointer-events: none;
+}
+
+.stage-note {
+  font-family: var(--font-hand), cursive;
+  font-size: 1rem;
+  color: var(--ink);
+}

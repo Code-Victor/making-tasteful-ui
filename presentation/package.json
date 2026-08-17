@@ -1,0 +1,27 @@
+{
+  "name": "making-tasteful-ui",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "slidev build",
+    "dev": "slidev --open",
+    "export": "slidev export",
+    "sync:snippets": "node scripts/sync-snippets.mjs",
+    "predev": "npm run sync:snippets",
+    "prebuild": "npm run sync:snippets",
+    "preexport": "npm run sync:snippets",
+    "deploy": "wrangler deploy",
+    "preview": "wrangler dev"
+  },
+  "dependencies": {
+    "@slidev/cli": "^52.18.0",
+    "@slidev/theme-default": "latest",
+    "@slidev/theme-seriph": "latest",
+    "vue": "^3.5.33"
+  },
+  "devDependencies": {
+    "prettier": "^3.9.6",
+    "prettier-plugin-slidev": "^1.0.5",
+    "wrangler": "^4.115.0"
+  }
+}
